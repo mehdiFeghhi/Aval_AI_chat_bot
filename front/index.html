@@ -784,7 +784,7 @@
         <form id="chatForm" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input type="text" id="chatSessionId" class="floating-input p-4 rounded-2xl border-0 focus:ring-0 placeholder-yellow-600 font-medium" placeholder="عنوان" required />
-              <select id="chatModel" class="floating-input p-4 rounded-2xl border-0 focus:ring-0 font-medium">
+              <select id="chatModel" class="floating-input p-4 rounded-2xl border-0 focus:ring-0 font-medium hidden">
                 <option disabled selected>در حال بارگذاری مدل‌ها...</option>
               </select>
           </div>
@@ -1043,7 +1043,7 @@
               message: message,
               model: model,
               temperature: 0.7,
-              max_tokens: 3000
+              max_tokens: 500
             })
           });
 

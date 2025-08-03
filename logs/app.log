@@ -1851,3 +1851,69 @@ AttributeError: module 'bcrypt' has no attribute '__about__'
 2025-08-03 09:27:00,104 - INFO - httpx - HTTP Request: POST https://api.avalai.ir/v1/chat/completions "HTTP/1.1 200 OK"
 2025-08-03 09:27:00,114 - INFO - chatbot_api - ✅ [13c92530-00ff-4b71-8939-066a89f219b2] POST http://localhost:8000/api/v1/chat/completions - Status: 200 - Time: 10.389s
 2025-08-03 09:28:52,210 - INFO - chatbot_api - 🔻 MongoDB connection closed
+2025-08-03 09:57:56,848 - INFO - chatbot_api - ✅ Connected to MongoDB
+2025-08-03 09:58:05,820 - INFO - chatbot_api - ➡️ [45869252-628f-49d8-a078-ac360e494cd9] POST http://localhost:8000/api/v1/auth/login - Client: 127.0.0.1
+2025-08-03 09:58:05,845 - WARNING - passlib.handlers.bcrypt - (trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/home/mehdi/Documents/avalAi_chatbot/.venv/lib/python3.12/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+2025-08-03 09:58:06,134 - INFO - chatbot_api - ✅ [45869252-628f-49d8-a078-ac360e494cd9] POST http://localhost:8000/api/v1/auth/login - Status: 200 - Time: 0.313s
+2025-08-03 09:58:18,771 - INFO - chatbot_api - ➡️ [9beaaeda-6495-48f1-a152-ba631a3417dc] POST http://localhost:8000/api/v1/chat/sessions - Client: 127.0.0.1
+2025-08-03 09:58:18,817 - INFO - chatbot_api - ✅ [9beaaeda-6495-48f1-a152-ba631a3417dc] POST http://localhost:8000/api/v1/chat/sessions - Status: 200 - Time: 0.046s
+2025-08-03 09:59:22,943 - INFO - chatbot_api - ➡️ [60c379d2-b298-48db-8ab4-2cbad1445888] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 09:59:22,964 - INFO - chatbot_api - ✅ [60c379d2-b298-48db-8ab4-2cbad1445888] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.021s
+2025-08-03 09:59:25,391 - INFO - chatbot_api - ➡️ [b0f40a92-8d78-4151-b2f1-b3c2f4d0e1a3] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 09:59:25,408 - INFO - chatbot_api - ✅ [b0f40a92-8d78-4151-b2f1-b3c2f4d0e1a3] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.017s
+2025-08-03 09:59:54,810 - INFO - chatbot_api - ➡️ [cb2e7a8a-2226-4e37-b1fb-c9e5c7e37017] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 09:59:54,834 - INFO - chatbot_api - ✅ [cb2e7a8a-2226-4e37-b1fb-c9e5c7e37017] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.024s
+2025-08-03 09:59:57,235 - INFO - chatbot_api - ➡️ [0e86f2a1-068b-4758-9b1c-1dc0c509d0f5] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 09:59:57,255 - INFO - chatbot_api - ✅ [0e86f2a1-068b-4758-9b1c-1dc0c509d0f5] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.020s
+2025-08-03 10:00:01,548 - INFO - chatbot_api - ➡️ [b1c6ed15-8062-46e3-ad1c-1fda5a9623b3] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 10:00:01,571 - INFO - chatbot_api - ✅ [b1c6ed15-8062-46e3-ad1c-1fda5a9623b3] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.023s
+2025-08-03 10:00:23,022 - INFO - chatbot_api - ➡️ [2105627c-4906-4267-8a7c-9077263effb2] POST http://localhost:8000/api/v1/auth/login - Client: 127.0.0.1
+2025-08-03 10:00:23,342 - INFO - chatbot_api - ✅ [2105627c-4906-4267-8a7c-9077263effb2] POST http://localhost:8000/api/v1/auth/login - Status: 200 - Time: 0.321s
+2025-08-03 10:00:24,591 - INFO - chatbot_api - ➡️ [8aa93ca4-9f81-4d3a-95a4-8d12d8514273] GET http://localhost:8000/api/v1/chat/models - Client: 127.0.0.1
+2025-08-03 10:00:24,595 - INFO - chatbot_api - ✅ [8aa93ca4-9f81-4d3a-95a4-8d12d8514273] GET http://localhost:8000/api/v1/chat/models - Status: 200 - Time: 0.004s
+2025-08-03 10:00:36,143 - INFO - chatbot_api - ➡️ [530508f7-9286-4660-a719-2f7520261109] POST http://localhost:8000/api/v1/chat/sessions - Client: 127.0.0.1
+2025-08-03 10:00:36,168 - INFO - chatbot_api - ➡️ [e98d3212-a94b-4e21-8e2a-a183414212bf] POST http://localhost:8000/api/v1/chat/sessions - Client: 127.0.0.1
+2025-08-03 10:00:36,189 - INFO - chatbot_api - ✅ [530508f7-9286-4660-a719-2f7520261109] POST http://localhost:8000/api/v1/chat/sessions - Status: 200 - Time: 0.046s
+2025-08-03 10:00:36,204 - INFO - chatbot_api - ✅ [e98d3212-a94b-4e21-8e2a-a183414212bf] POST http://localhost:8000/api/v1/chat/sessions - Status: 200 - Time: 0.035s
+2025-08-03 10:00:36,263 - INFO - chatbot_api - ➡️ [02eca440-7dd4-4e5f-a69d-5e73ee5267f7] POST http://localhost:8000/api/v1/chat/completions - Client: 127.0.0.1
+2025-08-03 10:00:37,305 - INFO - httpx - HTTP Request: POST https://api.avalai.ir/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-03 10:00:37,309 - INFO - chatbot_api - ✅ [02eca440-7dd4-4e5f-a69d-5e73ee5267f7] POST http://localhost:8000/api/v1/chat/completions - Status: 200 - Time: 1.046s
+2025-08-03 10:00:46,423 - INFO - chatbot_api - 🔻 MongoDB connection closed
+2025-08-03 10:01:13,595 - INFO - chatbot_api - ✅ Connected to MongoDB
+2025-08-03 10:01:15,536 - INFO - chatbot_api - ➡️ [16238aed-3b15-4c58-b4b5-2c184ef1c99a] GET http://localhost:8000/api/v1/chat/models - Client: 127.0.0.1
+2025-08-03 10:01:15,558 - INFO - chatbot_api - ✅ [16238aed-3b15-4c58-b4b5-2c184ef1c99a] GET http://localhost:8000/api/v1/chat/models - Status: 200 - Time: 0.022s
+2025-08-03 10:01:16,871 - INFO - chatbot_api - ➡️ [5d5d532e-a57f-476b-8ba7-0ebb709ff4a6] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 10:01:16,897 - INFO - chatbot_api - ✅ [5d5d532e-a57f-476b-8ba7-0ebb709ff4a6] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.026s
+2025-08-03 10:01:16,940 - INFO - chatbot_api - ➡️ [e1a8fedd-7463-48d6-a62b-edbc78e60203] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 10:01:16,948 - INFO - chatbot_api - ✅ [e1a8fedd-7463-48d6-a62b-edbc78e60203] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.008s
+2025-08-03 10:01:29,070 - INFO - chatbot_api - ➡️ [39db11a0-05a6-43c1-9ecd-4db14d0cf4c6] POST http://localhost:8000/api/v1/auth/login - Client: 127.0.0.1
+2025-08-03 10:01:29,083 - WARNING - passlib.handlers.bcrypt - (trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/home/mehdi/Documents/avalAi_chatbot/.venv/lib/python3.12/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+2025-08-03 10:01:29,413 - INFO - chatbot_api - ✅ [39db11a0-05a6-43c1-9ecd-4db14d0cf4c6] POST http://localhost:8000/api/v1/auth/login - Status: 200 - Time: 0.342s
+2025-08-03 10:01:30,776 - INFO - chatbot_api - ➡️ [17077de4-2618-464d-acaa-8f1553aca100] GET http://localhost:8000/api/v1/chat/models - Client: 127.0.0.1
+2025-08-03 10:01:30,780 - INFO - chatbot_api - ✅ [17077de4-2618-464d-acaa-8f1553aca100] GET http://localhost:8000/api/v1/chat/models - Status: 200 - Time: 0.004s
+2025-08-03 10:01:32,347 - INFO - chatbot_api - ➡️ [046df4b6-585d-4ce1-9d68-9d0707997400] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 10:01:32,365 - INFO - chatbot_api - ✅ [046df4b6-585d-4ce1-9d68-9d0707997400] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.018s
+2025-08-03 10:01:32,413 - INFO - chatbot_api - ➡️ [852af061-e547-4677-841f-aaa7d9389c9f] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 10:01:32,420 - INFO - chatbot_api - ✅ [852af061-e547-4677-841f-aaa7d9389c9f] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.007s
+2025-08-03 10:01:35,248 - INFO - chatbot_api - ➡️ [a2218c55-04c8-4a7d-bb53-785e82b171dc] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 10:01:35,254 - INFO - chatbot_api - ✅ [a2218c55-04c8-4a7d-bb53-785e82b171dc] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.006s
+2025-08-03 10:01:35,260 - INFO - chatbot_api - ➡️ [9f019e68-73f9-4df4-bb7c-18a99f398952] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Client: 127.0.0.1
+2025-08-03 10:01:35,267 - INFO - chatbot_api - ✅ [9f019e68-73f9-4df4-bb7c-18a99f398952] GET http://localhost:8000/api/v1/chat/sessions?limit=20 - Status: 200 - Time: 0.008s
+2025-08-03 10:01:59,997 - INFO - chatbot_api - ➡️ [ff6b8d06-ea22-49c0-87be-cc9ddaa98010] POST http://localhost:8000/api/v1/chat/sessions - Client: 127.0.0.1
+2025-08-03 10:02:00,008 - INFO - chatbot_api - ➡️ [c336b6ab-c645-41f4-a387-6dc9f8c8ce6e] POST http://localhost:8000/api/v1/chat/sessions - Client: 127.0.0.1
+2025-08-03 10:02:00,050 - INFO - chatbot_api - ✅ [ff6b8d06-ea22-49c0-87be-cc9ddaa98010] POST http://localhost:8000/api/v1/chat/sessions - Status: 200 - Time: 0.053s
+2025-08-03 10:02:00,059 - INFO - chatbot_api - ✅ [c336b6ab-c645-41f4-a387-6dc9f8c8ce6e] POST http://localhost:8000/api/v1/chat/sessions - Status: 200 - Time: 0.051s
+2025-08-03 10:02:00,100 - INFO - chatbot_api - ➡️ [824220f4-cbeb-4d23-9578-ed04c9bb1235] POST http://localhost:8000/api/v1/chat/completions - Client: 127.0.0.1
+2025-08-03 10:02:04,406 - INFO - httpx - HTTP Request: POST https://api.avalai.ir/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-03 10:02:04,414 - INFO - chatbot_api - ✅ [824220f4-cbeb-4d23-9578-ed04c9bb1235] POST http://localhost:8000/api/v1/chat/completions - Status: 200 - Time: 4.314s
+2025-08-03 10:02:08,647 - INFO - chatbot_api - 🔻 MongoDB connection closed

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ورود به سامانه چت AI</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Import custom css variables from css.html -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* Floating label behavior */
+    .floating-input:focus + label,
+    .floating-input:not(:placeholder-shown) + label {
+      transform: translateY(-1.4rem) scale(0.85);
+      opacity: 1;
+    }
+    label {
+      transition: var(--transition-fast);
+    }
+  </style>
+</head>
+<body class="rtl" style="background: var(--primary-gradient); min-height:100vh;">
+  <!-- Toast Container -->
+  <div id="toast"></div>
+
+  <!-- Login Card -->
+  <div class="glass-effect shadow-2xl rounded-xl max-w-md w-full mx-auto p-8 m-4" style="border-radius:var(--border-radius-lg);">
+    <h2 class="text-3xl font-bold text-center mb-6" style="color:#78350f;">ورود</h2>
+    <form id="formLogin" class="space-y-6" autocomplete="off">
+      <!-- Username -->
+      <div class="relative">
+        <input
+          type="text"
+          id="login_username"
+          name="username"
+          required
+          placeholder=" "
+          class="floating-input block w-full rounded-md px-4 py-3 placeholder-transparent"
+        />
+        <label for="login_username" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-[#78350f]/80">نام کاربری</label>
+      </div>
+
+      <!-- Password -->
+      <div class="relative">
+        <input
+          type="password"
+          id="login_password"
+          name="password"
+          required
+          placeholder=" "
+          class="floating-input block w-full rounded-md px-4 py-3 placeholder-transparent"
+        />
+        <label for="login_password" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-[#78350f]/80">رمز عبور</label>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="btn-primary w-full py-3 font-semibold"
+      >ورود</button>
+    </form>
+
+    <!-- Response Box -->
+    <pre id="loginResult" class="mt-4 text-[#78350f]/90"></pre>
+
+    <!-- Switch to Register -->
+    <p class="text-center mt-6 text-[#78350f]/80">
+      اکانت ندارید؟
+      <a href="register.html" class="font-semibold hover:underline" style="color:#78350f;;">ثبت‌نام کنید</a>
+    </p>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

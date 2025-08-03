@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>داشبورد سامانه چت AI</title>
+  <script src="js/3.4.17.js"></script>
+  <link href="css/css2.css" rel="stylesheet" />
+  
+  <!-- کتابخانه‌های مارک‌داون -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+  
+  <!-- KaTeX for math rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'vazir': ['Vazirmatn', 'sans-serif']
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-in-out',
+            'slide-up': 'slideUp 0.4s ease-out',
+            'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'math-glow': 'mathGlow 3s ease-in-out infinite',
+            'equation-slide': 'equationSlide 0.6s ease-out',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' }
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' }
+            },
+            pulseSoft: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0.8' }
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            mathGlow: {
+              '0%, 100%': { boxShadow: '0 0 20px rgba(251, 191, 36, 0.3)' },
+              '50%': { boxShadow: '0 0 30px rgba(251, 191, 36, 0.6)' }
+            },
+            equationSlide: {
+              '0%': { opacity: '0', transform: 'scale(0.95) translateY(10px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' }
+            }
+          },
+          backdropBlur: {
+            xs: '2px',
+          },
+          boxShadow: {
+            'glow': '0 0 20px rgba(251, 191, 36, 0.3)',
+            'glow-green': '0 0 20px rgba(251, 191, 36, 0.3)',
+            'inner-soft': 'inset 0 2px 4px rgba(0, 0, 0, 0.05)',
+            'math-elegant': '0 8px 40px rgba(251, 191, 36, 0.25), 0 4px 20px rgba(0, 0, 0, 0.1)',
+            'math-hover': '0 12px 50px rgba(251, 191, 36, 0.4), 0 6px 25px rgba(0, 0, 0, 0.15)',
+          }
+        }
+      }
+    }
+  </script>
+    <style>
+        body { 
+            font-family: 'Vazirmatn', sans-serif; 
+            background: linear-gradient(135deg, #fef9e7 0%, #fef3c7 50%, #fde68a 100%);
+            min-height: 100vh;
+            color: #78350f;
+        }
+        .rtl * { 
+            direction: rtl; 
+            text-align: right; 
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            box-shadow: 0 8px 32px rgba(251, 191, 36, 0.1);
+        }
+        .active-tab { 
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white; 
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+            border: 1px solid rgba(217, 119, 6, 0.5);
+        }
+        .sidebar-gradient {
+            background: linear-gradient(180deg, rgba(255, 252, 235, 0.95) 0%, rgba(254, 243, 199, 0.9) 100%);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(251, 191, 36, 0.2);
+        }
+        .chat-bubble-user {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 20px 20px 5px 20px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+        .chat-bubble-ai {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border-radius: 20px 20px 20px 5px;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #78350f;
+            box-shadow: 0 2px 10px rgba(251, 191, 36, 0.1);
+        }
+        
+        /* استایل‌های مارک‌داون بهبود یافته */
+        .markdown-content {
+            line-height: 1.7;
+            direction: rtl;
+            text-align: right;
+        }
+        
+        .markdown-content h1, .markdown-content h2, .markdown-content h3, 
+        .markdown-content h4, .markdown-content h5, .markdown-content h6 {
+            font-weight: bold;
+            margin: 16px 0 12px 0;
+            color: #92400e;
+        }
+        
+        .markdown-content h1 { font-size: 1.75rem; border-bottom: 2px solid #fbbf24; padding-bottom: 8px; }
+        .markdown-content h2 { font-size: 1.5rem; }
+        .markdown-content h3 { font-size: 1.25rem; }
+        .markdown-content h4 { font-size: 1.1rem; }
+        
+        .markdown-content p {
+            margin: 12px 0;
+            text-align: right;
+        }
+        
+        .markdown-content ul, .markdown-content ol {
+            margin: 12px 0;
+            padding-right: 20px;
+            text-align: right;
+        }
+        
+        .markdown-content li {
+            margin: 4px 0;
+            text-align: right;
+        }
+        
+        .markdown-content blockquote {
+            border-right: 4px solid #fbbf24;
+            background: rgba(251, 191, 36, 0.1);
+            margin: 16px 0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-style: italic;
+            color: #92400e;
+        }
+        
+        .markdown-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .markdown-content th, .markdown-content td {
+            border: 1px solid #fbbf24;
+            padding: 8px 12px;
+            text-align: right;
+        }
+        
+        .markdown-content th {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .markdown-content td {
+            background: rgba(255, 252, 235, 0.7);
+        }
+        
+        .markdown-content code:not(.hljs) {
+            background: rgba(251, 191, 36, 0.2);
+            color: #92400e;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+        
+        .code-block-container {
+            position: relative;
+            margin: 16px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1f2937;
+            border: 2px solid #fbbf24;
+            box-shadow: 0 4px 20px rgba(251, 191, 36, 0.2);
+        }
+        
+        .code-block-header {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+        
+        .code-block-container pre {
+            margin: 0;
+            padding: 16px;
+            background: #1f2937;
+            color: #e5e7eb;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .code-block-container code {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .markdown-content a {
+            color: #d97706;
+            text-decoration: underline;
+            transition: color 0.3s ease;
+        }
+        
+        .markdown-content a:hover {
+            color: #92400e;
+        }
+        
+        .markdown-content hr {
+            border: none;
+            border-top: 2px solid #fbbf24;
+            margin: 24px 0;
+            opacity: 0.5;
+        }
+        
+        .markdown-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 12px 0;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.2);
+        }
+        
+        /* 🎯 استایل‌های KaTeX بهبود یافته و زیبا */
+        .katex {
+            font-size: 1.15em !important;
+            direction: ltr;
+            text-align: center;
+            color: #1f2937 !important;
+            font-weight: 500;
+        }
+        
+        /* استایل‌های فرمول‌های نمایشی (Display Math) */
+        .katex-display {
+            margin: 25px 0 !important;
+            padding: 25px 20px !important;
+            background: linear-gradient(135deg, rgba(255, 252, 235, 0.95), rgba(254, 243, 199, 0.9)) !important;
+            border: 3px solid rgba(251, 191, 36, 0.6) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 8px 40px rgba(251, 191, 36, 0.25), 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+            overflow-x: auto;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: equation-slide 0.6s ease-out;
+        }
+        
+        .katex-display:hover {
+            box-shadow: 0 12px 50px rgba(251, 191, 36, 0.4), 0 6px 25px rgba(0, 0, 0, 0.15) !important;
+            transform: translateY(-2px);
+            border-color: rgba(251, 191, 36, 0.8) !important;
+        }
+        
+        .katex-display::before {
+            content: "📐 فرمول ریاضی";
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-size: 0.75em;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+        }
+        
+        .katex-display::after {
+            content: "";
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, transparent, rgba(251, 191, 36, 0.1), transparent);
+            border-radius: 18px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .katex-display:hover::after {
+            opacity: 1;
+        }
+        
+        /* استایل‌های فرمول‌های درون‌خطی (Inline Math) */
+        .katex-inline {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(254, 243, 199, 0.3)) !important;
+            padding: 4px 8px !important;
+            border-radius: 8px !important;
+            border: 2px solid rgba(251, 191, 36, 0.4) !important;
+            margin: 0 4px !important;
+            display: inline-block;
+            transition: all 0.3s ease;
+            position: relative;
+            font-weight: 600;
+        }
+        
+        .katex-inline:hover {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(254, 243, 199, 0.4)) !important;
+            border-color: rgba(251, 191, 36, 0.6) !important;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+        }
+        
+        .katex-inline::before {
+            content: "∫";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #f59e0b;
+            color: white;
+            font-size: 0.6em;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .katex-inline:hover::before {
+            opacity: 1;
+        }
+        
+        /* بهبود نمایش عناصر خاص ریاضی */
+        .katex .base {
+            display: inline-block;
+        }
+        
+        .katex .frac-line {
+            border-bottom-color: #d97706 !important;
+            border-bottom-width: 2px !important;
+        }
+        
+        .katex .sqrt > .root {
+            border-top-color: #d97706 !important;
+            border-top-width: 2px !important;
+        }
+        
+        /* استایل ماتریس‌ها */
+        .katex .mtable {
+            background: rgba(255, 252, 235, 0.8) !important;
+            border-radius: 8px !important;
+            padding: 10px !important;
+            border: 2px solid rgba(251, 191, 36, 0.3) !important;
+        }
+        
+        /* نمایش بهتر فرمول‌های پیچیده */
+        .math-container {
+            margin: 20px 0;
+            text-align: center;
+            direction: ltr;
+            position: relative;
+        }
+        
+        .math-container.inline {
+            display: inline-block;
+            margin: 0 6px;
+            vertical-align: middle;
+        }
+        
+        .math-container.block {
+            display: block;
+            background: linear-gradient(135deg, rgba(255, 252, 235, 0.95), rgba(254, 243, 199, 0.9));
+            border: 3px solid rgba(251, 191, 36, 0.6);
+            border-radius: 16px;
+            padding: 25px 20px;
+            box-shadow: 0 8px 40px rgba(251, 191, 36, 0.25), 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow-x: auto;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: equation-slide 0.6s ease-out;
+        }
+        
+        .math-container.block:hover {
+            box-shadow: 0 12px 50px rgba(251, 191, 36, 0.4), 0 6px 25px rgba(0, 0, 0, 0.15);
+            transform: translateY(-3px);
+            border-color: rgba(251, 191, 36, 0.8);
+        }
+        
+        .math-container.block::before {
+            content: "🧮 محاسبات ریاضی";
+            position: absolute;
+            top: -12px;
+            right: 15px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-size: 0.75em;
+            padding: 6px 15px;
+            border-radius: 25px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: bold;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            z-index: 2;
+        }
+        
+        .math-container.block::after {
+            content: "";
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(45deg, 
+                rgba(251, 191, 36, 0.1), 
+                transparent, 
+                rgba(251, 191, 36, 0.1), 
+                transparent,
+                rgba(251, 191, 36, 0.1)
+            );
+            border-radius: 18px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .math-container.block:hover::after {
+            opacity: 1;
+            animation: math-glow 2s ease-in-out infinite;
+        }
+        
+        /* بهبود کیفیت فونت ریاضی */
+        .katex * {
+            font-family: 'KaTeX_Main', 'Times New Roman', 'Latin Modern Math', serif !important;
+        }
+        
+        /* نمایش زیبای اعداد و نمادها */
+        .katex .mord, .katex .mop, .katex .mrel, .katex .mbin {
+            color: #1f2937 !important;
+            font-weight: 600 !important;
+        }
+        
+        /* رنگ‌بندی خاص برای عملگرها */
+        .katex .mop {
+            color: #d97706 !important;
+        }
+        
+        .katex .mrel {
+            color: #059669 !important;
+        }
+        
+        .katex .mbin {
+            color: #dc2626 !important;
+        }
+        
+        /* بهبود خوانایی در موبایل */
+        @media (max-width: 768px) {
+            .katex {
+                font-size: 1em !important;
+            }
+            
+            .katex-display, .math-container.block {
+                padding: 20px 15px !important;
+                margin: 20px 0 !important;
+            }
+            
+            .math-container.block::before, .katex-display::before {
+                font-size: 0.65em;
+                top: -8px;
+                right: 10px;
+                padding: 3px 10px;
+            }
+            
+            .katex-inline {
+                padding: 3px 6px !important;
+                margin: 0 2px !important;
+            }
+        }
+        
+        /* انیمیشن ویژه برای فرمول‌های جدید */
+        .math-highlight {
+            animation: math-glow 1.5s ease-in-out;
+        }
+        
+        /* نمایش بهتر کسرها و توان‌ها */
+        .katex .vlist-t {
+            display: inline-table;
+            vertical-align: baseline;
+        }
+        
+        .katex .vlist-r {
+            display: table-row;
+        }
+        
+        .katex .vlist {
+            display: table-cell;
+            vertical-align: bottom;
+            position: relative;
+        }
+        
+        /* بهبود نمایش ریشه */
+        .katex .sqrt {
+            position: relative;
+        }
+        
+        .katex .sqrt .root {
+            margin-left: 0.27777778em;
+            margin-right: -0.55555556em;
+        }
+        
+        /* انیمیشن برای کپی */
+        .copy-success {
+            background: #10b981 !important;
+            transform: scale(1.05);
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #d97706;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { 
+                transform: scale(0); 
+                opacity: 0.5; 
+            }
+            40% { 
+                transform: scale(1); 
+                opacity: 1; 
+            }
+        }
+        #toast {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 9999;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border: 1px solid rgba(217, 119, 6, 0.5);
+        }
+        #sessionsDrawer {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(100%);
+            background: linear-gradient(180deg, rgba(255, 252, 235, 0.98) 0%, rgba(254, 243, 199, 0.95) 100%);
+            backdrop-filter: blur(25px);
+        }
+        #sessionsDrawer.open {
+            transform: translateX(0%);
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: 1px solid rgba(217, 119, 6, 0.5);
+        }
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .desktop-sidebar {
+                transform: translateX(100%);
+                position: fixed;
+                top: 0;
+                right: 0;
+                height: 100vh;
+                z-index: 40;
+                transition: transform 0.3s ease;
+                background: linear-gradient(180deg, rgba(255, 252, 235, 0.98) 0%, rgba(254, 243, 199, 0.95) 100%);
+                backdrop-filter: blur(25px);
+            }
+            .desktop-sidebar.mobile-open {
+                transform: translateX(0);
+            }
+        }
+        .floating-input {
+            background: rgba(255, 252, 235, 0.9);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(251, 191, 36, 0.2);
+            transition: all 0.3s ease;
+            color: #78350f;
+        }
+        .floating-input:focus {
+            background: rgba(255, 252, 235, 0.95);
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+            outline: none;
+        }
+        .floating-input::placeholder {
+            color: #a16207;
+            opacity: 0.7;
+        }
+        
+        /* Additional yellow theme elements */
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: 1px solid rgba(217, 119, 6, 0.5);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+            transform: translateY(-2px);
+        }
+        .card {
+            background: rgba(255, 252, 235, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            box-shadow: 0 8px 32px rgba(251, 191, 36, 0.1);
+        }
+        .text-primary {
+            color: #d97706;
+        }
+        .border-primary {
+            border-color: #f59e0b;
+        }
+        .bg-accent {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+        }
+    </style>
+</head>
+<body class="rtl bg-gradient-to-br from-yellow-100 via-yellow-200 to-yellow-300 min-h-screen flex relative font-vazir">
+
+  <!-- Mobile Menu Button -->
+  <button id="mobileMenuBtn" class="mobile-menu-btn fixed top-4 right-4 z-50 bg-yellow-400/30 backdrop-blur-md p-3 rounded-full shadow-lg hover:bg-yellow-400/40 transition-all">
+    <svg class="w-6 h-6 text-yellow-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+  </button>
+
+  <!-- Mobile Overlay -->
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/30 hidden z-30 md:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside class="desktop-sidebar w-80 glass-effect sidebar-gradient p-6 flex flex-col space-y-6 border-l border-yellow-300/30 shadow-2xl">
+    <!-- Header -->
+    <div class="text-center">
+      <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-float shadow-glow">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold bg-gradient-to-r from-yellow-600 to-yellow-700 bg-clip-text text-transparent">
+        سامانه چت AI
+      </h2>
+      <p class="text-yellow-700 text-sm mt-2">پیشرفته‌ترین چت بات هوش مصنوعی</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex flex-col space-y-3 flex-1">
+      <button class="tab-btn active-tab px-4 py-3 rounded-xl transition-all duration-300 flex items-center gap-3 hover:transform hover:scale-105" data-target="chat">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+        </svg>
+        <span class="font-medium">گفتگو</span>
+      </button>
+      
+
+     <button id="openDrawerBtn" class="tab-btn px-4 py-3 rounded-xl transition-all duration-300 flex items-center gap-3 hover:bg-yellow-300/20 hover:transform hover:scale-105 text-yellow-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 
+          11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+            <span class="hidden md:inline">جلسات اخیر</span>
+      </button> 
+      <button id="profileBtn" class="px-4 py-3 rounded-xl transition-all duration-300 flex items-center gap-3 hover:bg-yellow-300/20 hover:transform hover:scale-105 text-yellow-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+        </svg>
+        <span class="font-medium">پروفایل</span>
+      </button>
+    </nav>
+
+    <!-- Logout Button -->
+    <button id="logoutBtn" class="mt-auto bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 text-white font-bold px-4 py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:transform hover:scale-105">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+      </svg>
+      <span>خروج</span>
+    </button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 md:p-6 space-y-6 overflow-auto">
+    <!-- Toast -->
+    <div id="toast" class="hidden px-6 py-4 rounded-2xl font-semibold shadow-2xl backdrop-blur-md"></div>
+
+    <!-- Chat Page -->
+    <section id="chat" class="page animate-fade-in">
+      <div class="glass-effect p-6 rounded-3xl shadow-2xl flex flex-col h-[calc(100vh-8rem)] border border-yellow-300/30">
+        <!-- Chat Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+          <div>
+            <h3 class="text-2xl font-bold bg-gradient-to-r from-yellow-600 to-yellow-700 bg-clip-text text-transparent flex items-center gap-2">
+              <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+              </svg>
+              گفتگو با هوش مصنوعی
+            </h3>
+            <p class="text-yellow-700 text-sm mt-1">تجربه‌ای نوین از گفتگوی هوشمند</p>
+          </div>
+          <div>
+            <button id="refreshChatbox" class="bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 text-white px-4 py-2 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:transform hover:scale-105">
+               <svg class="w-8 h-8 inline-block mr-1" fill="none" stroke="currentColor" viewBox="-5 -5 24 24">
+                  <path d="M7 12v-2l-4 3 4 3v-2h2.997A6.006 6.006 0 0 0 16 8h-2a4 4 0 0 1-3.996 4H7zM9 2H6.003A6.006 6.006 0 0 0 0 8h2a4 4 0 0 1 3.996-4H9v2l4-3-4-3v2z" fill-rule="evenodd"></path> 
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Box -->
+        <div id="chatBox" class="glass-effect p-4 rounded-2xl flex-1 overflow-y-auto mb-6 space-y-4 border border-yellow-300/20">
+          <div class="flex items-center justify-center h-full text-yellow-600">
+            <div class="text-center animate-pulse-soft">
+              <svg class="w-16 h-16 mx-auto mb-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+              </svg>
+              <p class="text-lg font-medium">گفتگو را شروع کنید</p>
+              <p class="text-sm text-yellow-500 mt-2">پیام‌های شما اینجا نمایش داده خواهند شد</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Form -->
+        <form id="chatForm" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" id="chatSessionId" class="floating-input p-4 rounded-2xl border-0 focus:ring-0 placeholder-yellow-600 font-medium" placeholder="عنوان" required />
+              <select id="chatModel" class="floating-input p-4 rounded-2xl border-0 focus:ring-0 font-medium">
+                <option disabled selected>در حال بارگذاری مدل‌ها...</option>
+              </select>
+          </div>
+          <div class="relative">
+            <textarea id="chatMessage" class="floating-input w-full p-4 rounded-2xl border-0 focus:ring-0 resize-none placeholder-yellow-600 font-medium" rows="3" placeholder="پیام خود را اینجا بنویسید..."></textarea>
+            
+          </div>
+        </form>
+        <div class="absolute bottom-4 left-4 flex items-center gap-2">
+              <button id="chatFormBtn" class="bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 text-white p-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:transform hover:scale-110">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                </svg>
+              </button>
+            </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Drawer Overlay -->
+  <div id="drawerOverlay" class="fixed inset-0 bg-black/30 hidden z-40 backdrop-blur-sm"></div>
+
+  <!-- Sessions Drawer -->
+  <div id="sessionsDrawer" class="fixed top-0 right-0 w-80 md:w-96 h-full glass-effect sidebar-gradient p-6 z-50 overflow-y-auto shadow-2xl border-l border-yellow-300/30">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-bold bg-gradient-to-r from-yellow-600 to-yellow-700 bg-clip-text text-transparent flex items-center gap-2">
+        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+        </svg>
+        جلسات اخیر
+      </h3>
+      <button id="closeDrawerBtn" class="text-yellow-600 hover:text-yellow-800 p-2 rounded-full hover:bg-yellow-200/50 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    
+    <ul id="sessionList" class="space-y-3 max-h-[80vh] overflow-y-auto">
+      <!-- Sample session items -->
+      <li class="glass-effect p-4 rounded-xl border border-yellow-300/20 hover:border-yellow-300/40 transition-all cursor-pointer hover:transform hover:scale-105">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="font-semibold text-yellow-800">جلسه نمونه ۱</h4>
+            <p class="text-sm text-yellow-600">GPT-4o • ۲ ساعت پیش</p>
+          </div>
+          <div class="w-3 h-3 bg-yellow-500 rounded-full animate-pulse-soft"></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="fixed inset-0 bg-black/30 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+    <div class="glass-effect sidebar-gradient rounded-3xl shadow-2xl w-full max-w-md p-8 relative border border-yellow-300/30 animate-slide-up">
+      <button id="closeProfileBtn" class="absolute top-4 left-4 text-yellow-600 hover:text-yellow-800 p-2 rounded-full hover:bg-yellow-200/50 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+      
+      <div class="text-center mb-6">
+        <div class="bg-gradient-to-r from-yellow-600 to-yellow-700 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-glow">
+          <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold bg-gradient-to-r from-yellow-600 to-yellow-700 bg-clip-text text-transparent">پروفایل کاربری</h3>
+      </div>
+      
+      <form id="profileForm" class="space-y-4">
+        <div>
+          <label class="block text-yellow-700 font-medium mb-2">نام کاربری</label>
+          <input type="text" name="username" id="profileUsername" class="floating-input w-full p-4 rounded-2xl border-0 focus:ring-0 placeholder-yellow-600 font-medium" placeholder="نام کاربری خود را وارد کنید" />
+        </div>
+        <div>
+          <label class="block text-yellow-700 font-medium mb-2">ایمیل</label>
+          <input type="email" name="email" id="profileEmail" class="floating-input w-full p-4 rounded-2xl border-0 focus:ring-0 placeholder-yellow-600 font-medium" placeholder="ایمیل خود را وارد کنید" />
+        </div>
+        <div id="updateUserResult" class="text-sm text-yellow-800 bg-yellow-100 p-3 rounded-xl hidden"></div>
+          <button type="submit"
+            class="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 
+                  text-white py-4 rounded-2xl font-bold transition-all duration-300 shadow-lg hover:shadow-xl 
+                  hover:transform hover:scale-105 flex items-center justify-center">
+            بروزرسانی پروفایل
+          </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/user.js"></script>
+  <script src="js/chat.js"></script>
+  <script>
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Initialize markdown renderer
+      if (typeof marked !== 'undefined') {
+        marked.setOptions({
+          highlight: function(code, lang) {
+            if (typeof hljs !== 'undefined' && lang && hljs.getLanguage(lang)) {
+              try {
+                return hljs.highlight(code, { language: lang }).value;
+              } catch (__) {}
+            }
+            return code;
+          },
+          breaks: true,
+          gfm: true
+        });
+      }
+      
+      // Set BASE_URL for UserManager
+      window.BASE_URL = BASE_URL;
+      
+      const token = localStorage.getItem("accessToken");
+
+      if (!token) window.location.href = "login.html";
+
+      // Mobile menu functionality
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const sidebar = document.querySelector(".desktop-sidebar");
+      const mobileOverlay = document.getElementById("mobileOverlay");
+
+      mobileMenuBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("mobile-open");
+        mobileOverlay.classList.toggle("hidden");
+      });
+
+      mobileOverlay.addEventListener("click", () => {
+        sidebar.classList.remove("mobile-open");
+        mobileOverlay.classList.add("hidden");
+      });
+
+      // Toast function
+      const toast = document.getElementById("toast");
+      function showToast(message, type = "success") {
+        toast.textContent = message;
+        toast.className = "px-6 py-4 rounded-2xl font-semibold shadow-2xl backdrop-blur-md";
+        
+        if (type === "success") {
+          toast.style.background = "linear-gradient(135deg, #f59e0b, #d97706)";
+          toast.style.color = "white";
+        } else {
+          toast.style.background = "linear-gradient(135deg, #ef4444, #dc2626)";
+          toast.style.color = "white";
+        }
+        
+        toast.classList.remove("hidden");
+        toast.style.opacity = "1";
+        toast.style.transform = "translateY(0)";
+        
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(-10px)";
+          setTimeout(() => toast.classList.add("hidden"), 400);
+        }, 4000);
+      }
+
+      // Make showToast available globally for user.js
+      window.showToast = showToast;
+
+      // Drawer functionality
+      const drawer = document.getElementById("sessionsDrawer");
+      const overlay = document.getElementById("drawerOverlay");
+      const openDrawerBtn = document.getElementById("openDrawerBtn");
+      const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+
+      openDrawerBtn.addEventListener("click", () => {
+        drawer.classList.add("open");
+        overlay.classList.remove("hidden");
+        loadRecentSessions();
+      });
+
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        overlay.classList.add("hidden");
+      }
+
+      closeDrawerBtn.addEventListener("click", closeDrawer);
+      overlay.addEventListener("click", closeDrawer);
+
+      // Chat functionality
+      const chatForm = document.getElementById("chatForm");
+      const chatFormBtn = document.getElementById("chatFormBtn");
+      const chatBox = document.getElementById("chatBox");
+      const chatMessage = document.getElementById("chatMessage");
+      const chatSessionId = document.getElementById("chatSessionId");
+      const chatModel = document.getElementById("chatModel");
+      // 🔽 بارگذاری مدل‌ها از API
+      (async () => {
+        try {
+          const res = await fetch(`${BASE_URL}/chat/models`, {
+            headers: {
+              "Authorization": `Bearer ${token}`
+            }
+          });
+
+          if (!res.ok) throw new Error("خطا در دریافت مدل‌ها");
+          const models = await res.json();
+
+          chatModel.innerHTML = ""; // پاک کردن option پیش‌فرض
+
+          models.forEach(model => {
+            const option = document.createElement("option");
+            option.value = model;
+            option.textContent = model;
+            chatModel.appendChild(option);
+          });
+
+        } catch (err) {
+          console.error(err);
+          chatModel.innerHTML = '<option disabled>مدل‌ها بارگذاری نشدند</option>';
+        }
+      })();
+
+      chatFormBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        
+        const message = chatMessage.value.trim();
+        const title = chatSessionId.value.trim();
+        const model = chatModel.value;
+        chatMessage.value = "";
+        //chatSessionId.value = "";
+        // const sessionId = chatSessionId.value.trim();
+        let sessionId = "";
+        if(currentSessionidMain && currentSessionidMain !== 0){
+            sessionId = currentSessionidMain;
+        }else{
+          var sess = await window.sessionManager.createSession(title,model);
+          sessionId = sess._id;
+          currentSessionidMain = sessionId;
+        }
+        if (!message || !sessionId) {
+          showToast("لطفاً پیام و شناسه جلسه را وارد کنید", "error");
+          return;
+        }
+
+        // Add user message to chat
+        addMessageToChat(message, "user");
+        chatMessage.value = "";
+
+        // Show typing indicator
+        const typingId = addTypingIndicator();
+
+        try {
+          const res = await fetch(`${BASE_URL}/chat/completions`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              session_id: sessionId,
+              message: message,
+              model: model,
+              temperature: 0.7,
+              max_tokens: 3000
+            })
+          });
+
+          removeTypingIndicator(typingId);
+          
+          if (!res.ok) throw new Error(await res.text() || res.statusText);
+          
+          const data = await res.json();
+          if(data.message){
+            addMessageToChat(processAIResponse(data.message));
+          }else{
+            addMessageToChat("پاسخی دریافت نشد", "ai");
+          }
+          
+        } catch (err) {
+          removeTypingIndicator(typingId);
+          addMessageToChat("❌ خطا در دریافت پاسخ: " + err.message, "error");
+          showToast("خطا در ارسال پیام", "error");
+        }
+      });
+
+      // Session management
+      const createSessionForm = document.getElementById("createSessionForm");
+
+      if (createSessionForm){
+        createSessionForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const title = document.getElementById("sessionTitle").value.trim();
+        const model = document.getElementById("sessionModel").value;
+
+        if (!title) {
+          showToast("لطفاً عنوان جلسه را وارد کنید", "error");
+          return;
+        }
+
+        try {
+          const res = await fetch(`${BASE_URL}/chat/sessions`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              title: title,
+              model: model
+            })
+          });
+
+          if (!res.ok) throw new Error(await res.text() || res.statusText);
+          
+          const data = await res.json();
+          showToast("جلسه با موفقیت ایجاد شد", "success");
+          document.getElementById("sessionTitle").value = "";
+          
+          // Auto-fill session ID in chat
+          document.getElementById("chatSessionId").value = data.session_id || data.id || "";
+        } catch (err) {
+          showToast("خطا در ایجاد جلسه: " + err.message, "error");
+        } 
+      });
+      }
+      
+      // Helper functions
+      function addMessageToChat(message, type) {
+        const isEmpty = chatBox.querySelector('.flex.items-center.justify-center');
+        if (isEmpty) {
+          chatBox.innerHTML = '';
+        }
+
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `flex ${type === "user" ? "justify-start" : "justify-end"} animate-slide-up`;
+
+        const bubbleClass = type === "user" ? "chat-bubble-user text-white" : 
+                           type === "error" ? "bg-yellow-100 text-yellow-800 border border-yellow-300" :
+                           "chat-bubble-ai text-yellow-800";
+
+        messageDiv.innerHTML = `
+          <div class="${bubbleClass} px-4 py-3 max-w-xs md:max-w-md lg:max-w-lg shadow-lg">
+            <div class="flex items-start gap-2">
+              ${type === "user" ? 
+                '<svg class="w-5 h-5 mt-1 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>' :
+                '<svg class="w-5 h-5 mt-1 flex-shrink-0 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>'
+              }
+              <div class="flex-1">
+                <div class="markdown-content">${message}</div>
+                <span class="text-xs opacity-70 mt-1 block">${new Date().toLocaleTimeString('fa-IR')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        chatBox.appendChild(messageDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        
+        // Highlight code blocks after adding to DOM
+        if (typeof hljs !== 'undefined') {
+          messageDiv.querySelectorAll('pre code').forEach((block) => {
+            hljs.highlightElement(block);
+          });
+        }
+
+        // 🎯 رندر فرمول‌های ریاضی بعد از اضافه شدن به DOM
+        if (typeof renderMathInElement !== 'undefined') {
+          renderMathInElement(messageDiv, {
+            delimiters: [
+              {left: '$', right: '$', display: true},
+              {left: ', right: ', display: false},
+              {left: '\\(', right: '\\)', display: false},
+              {left: '\\[', right: '\\]', display: true}
+            ],
+            throwOnError: false,
+            strict: false
+          });
+        }
+        
+        // اضافه کردن انیمیشن به فرمول‌های جدید
+        setTimeout(() => {
+          messageDiv.querySelectorAll('.katex-display, .math-container.block').forEach(el => {
+            el.classList.add('math-highlight');
+          });
+        }, 100);
+      }
+
+      function addTypingIndicator() {
+        const typingDiv = document.createElement("div");
+        const typingId = "typing-" + Date.now();
+        typingDiv.id = typingId;
+        typingDiv.className = "flex justify-end animate-slide-up";
+        
+        typingDiv.innerHTML = `
+          <div class="chat-bubble-ai text-yellow-800 px-4 py-3 max-w-xs shadow-lg">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              <div class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+              <span class="text-sm text-yellow-600 mr-2">در حال تایپ...</span>
+            </div>
+          </div>
+        `;
+
+        chatBox.appendChild(typingDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return typingId;
+      }
+
+      function removeTypingIndicator(typingId) {
+        const typingDiv = document.getElementById(typingId);
+        if (typingDiv) {
+          typingDiv.remove();
+        }
+      }
+
+      async function loadRecentSessions() {
+        const sessionList = document.getElementById("sessionList");
+        sessionList.innerHTML = '<div class="text-center py-8 text-yellow-600">در حال بارگذاری...</div>';
+
+        try {
+          const res = await fetch(`${BASE_URL}/chat/sessions?limit=20`, {
+            headers: { "Authorization": `Bearer ${token}` }
+          });
+        
+          if (!res.ok) throw new Error("خطا در دریافت جلسات");
+          
+          const data = await res.json();
+          const sessions = data.sessions || data || [];
+
+          if (sessions.length === 0) {
+            sessionList.innerHTML = `
+              <div class="text-center py-8 text-yellow-600">
+                <svg class="w-12 h-12 mx-auto mb-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                <p>هیچ جلسه‌ای یافت نشد</p>
+              </div>
+            `;
+            return;
+          }
+          
+          if(sessions.length > 0) {
+            historySessions = sessions;
+          }
+          sessionList.innerHTML = sessions.map(session => `
+            <li class="glass-effect p-4 rounded-xl border border-yellow-300/20 hover:border-yellow-300/40 transition-all cursor-pointer hover:transform hover:scale-105 session-item" data-session-id="${session.id || session._id}">
+              <div class="flex items-center justify-between">
+                <div class="flex-1">
+                  <h4 class="font-semibold text-yellow-800 truncate">${session.title || 'جلسه بدون عنوان'}</h4>
+                  <p class="text-sm text-yellow-600">${session.model || 'مدل نامشخص'} • ${formatDate(session.created_at || session.date)}</p>
+                  ${session.last_message ? `<p class="text-xs text-yellow-500 mt-1 truncate">${session.last_message}</p>` : ''}
+                </div>
+                <div class="w-3 h-3 ${session.active ? 'bg-yellow-500 animate-pulse-soft' : 'bg-yellow-300'} rounded-full"></div>
+              </div>
+            </li>
+          `).join('');
+
+          // Add click handlers to session items
+          document.querySelectorAll('.session-item').forEach(item => {
+            item.addEventListener('click', () => {
+              const sessionId = item.dataset.sessionId;
+              if(historySessions && historySessions.length > 0){
+                const session = historySessions.find(s => s.id === sessionId || s._id === sessionId);
+                if (session) {
+                  document.getElementById('chatSessionId').value = session.title;
+                  window.chatManager.initializeEmptyChat();
+                  window.chatManager.loadInitialState(session._id);
+                  for (const sItem of session.messages || []) {
+                    addMessageToChat(processAIResponse(sItem.content), sItem.role === 'user' ? 'user' : 'ai');
+                  }
+                }
+              } 
+              
+              closeDrawer();
+              
+              // Switch to chat tab
+              const chatTab = document.querySelector('[data-target="chat"]');
+              chatTab.click();
+              
+              showToast('جلسه انتخاب شد', 'success');
+            });
+          });
+
+        } catch (err) {
+          sessionList.innerHTML = `
+            <div class="text-center py-8 text-yellow-600">
+              <svg class="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <p>خطا در بارگذاری جلسات</p>
+            </div>
+          `;
+        }
+      }
+
+      function formatDate(dateString) {
+        if (!dateString) return 'تاریخ نامشخص';
+        
+        try {
+          const date = new Date(dateString);
+          const now = new Date();
+          const diffInHours = Math.floor((now - date) / (1000 * 60 * 60));
+          
+          if (diffInHours < 1) return 'کمتر از یک ساعت پیش';
+          if (diffInHours < 24) return `${diffInHours} ساعت پیش`;
+          
+          const diffInDays = Math.floor(diffInHours / 24);
+          if (diffInDays < 7) return `${diffInDays} روز پیش`;
+          
+          return date.toLocaleDateString('fa-IR');
+        } catch {
+          return 'تاریخ نامشخص';
+        }
+      }
+
+      // Auto-resize textarea
+      chatMessage.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+      });
+
+      // Enter to send message (Shift+Enter for new line)
+      chatMessage.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          chatForm.dispatchEvent(new Event('submit'));
+        }
+      });
+    });
+    
+    document.getElementById('refreshChatbox').addEventListener('click', function(e) {
+      window.chatManager.initializeEmptyChat();
+      document.getElementById('chatSessionId').value = '';
+      currentSessionidMain = 0;
+    });
+    
+    // تابع کپی کردن کد
+    function copyCode(id) {
+      const codeElement = document.getElementById(id);
+      const text = codeElement.textContent;
+      
+      navigator.clipboard.writeText(text).then(() => {
+        const copyBtn = codeElement.parentElement.querySelector('.copy-btn');
+        const originalText = copyBtn.textContent;
+        copyBtn.textContent = 'کپی شد!';
+        copyBtn.classList.add('copy-success');
+        
+        setTimeout(() => {
+          copyBtn.textContent = originalText;
+          copyBtn.classList.remove('copy-success');
+        }, 2000);
+      }).catch(err => {
+        console.error('خطا در کپی کردن:', err);
+      });
+    }
+    
+    // 🎯 پردازش پاسخ هوش مصنوعی بهبود یافته با نمایش ریاضی زیبا
+    function processAIResponse(content) {
+      if (typeof marked === 'undefined') {
+        return escapeHtml(content);
+      }
+
+      // تبدیل مارک‌داون به HTML
+      let html = marked.parse(content);
+      
+      // 🧮 پردازش پیشرفته و زیبای فرمول‌های ریاضی
+      if (typeof katex !== 'undefined') {
+        // پردازش فرمول‌های display ($...$)
+        html = html.replace(/\$\$([\s\S]*?)\$\$/g, (match, math) => {
+          try {
+            const rendered = katex.renderToString(math.trim(), { 
+              displayMode: true,
+              throwOnError: false,
+              strict: false,
+              macros: {
+                "\\RR": "\\mathbb{R}",
+                "\\NN": "\\mathbb{N}",
+                "\\ZZ": "\\mathbb{Z}",
+                "\\QQ": "\\mathbb{Q}",
+                "\\CC": "\\mathbb{C}",
+                "\\FF": "\\mathbb{F}",
+                "\\vec": "\\overrightarrow{#1}",
+                "\\norm": "\\left\\|#1\\right\\|",
+                "\\abs": "\\left|#1\\right|",
+                "\\det": "\\text{det}",
+                "\\tr": "\\text{tr}",
+                "\\rank": "\\text{rank}",
+                "\\dim": "\\text{dim}",
+                "\\ker": "\\text{ker}",
+                "\\im": "\\text{im}",
+                "\\span": "\\text{span}",
+                "\\deg": "\\text{deg}",
+                "\\gcd": "\\text{gcd}",
+                "\\lcm": "\\text{lcm}",
+                "\\mod": "\\text{ mod }",
+                "\\sin": "\\text{sin}",
+                "\\cos": "\\text{cos}",
+                "\\tan": "\\text{tan}",
+                "\\log": "\\text{log}",
+                "\\ln": "\\text{ln}",
+                "\\exp": "\\text{exp}",
+                "\\lim": "\\text{lim}",
+                "\\sum": "\\displaystyle\\sum",
+                "\\prod": "\\displaystyle\\prod",
+                "\\int": "\\displaystyle\\int",
+                "\\oint": "\\displaystyle\\oint",
+                "\\iint": "\\displaystyle\\iint",
+                "\\iiint": "\\displaystyle\\iiint"
+              },
+              trust: true,
+              output: 'html',
+              fleqn: false,
+              leqno: false,
+              colorIsTextColor: true,
+              maxSize: 100,
+              maxExpand: 1000
+            });
+            return `<div class="math-container block katex-display">${rendered}</div>`;
+          } catch (e) {
+            console.warn('خطا در رندر فرمول display:', math, e);
+            return `<div class="math-container block" style="color: #ef4444; font-family: monospace; text-align: center; padding: 20px; background: rgba(239, 68, 68, 0.1); border: 2px solid #ef4444; border-radius: 12px;">⚠️ خطا در نمایش فرمول: ${escapeHtml(math)}</div>`;
+          }
+        });
+        
+        // پردازش فرمول‌های inline ($...$)
+        html = html.replace(/\$([^$\n\r]+?)\$/g, (match, math) => {
+          try {
+            const rendered = katex.renderToString(math.trim(), { 
+              displayMode: false,
+              throwOnError: false,
+              strict: false,
+              macros: {
+                "\\RR": "\\mathbb{R}",
+                "\\NN": "\\mathbb{N}",
+                "\\ZZ": "\\mathbb{Z}",
+                "\\QQ": "\\mathbb{Q}",
+                "\\CC": "\\mathbb{C}",
+                "\\vec": "\\overrightarrow{#1}",
+                "\\norm": "\\left\\|#1\\right\\|",
+                "\\abs": "\\left|#1\\right|"
+              },
+              trust: true,
+              output: 'html',
+              colorIsTextColor: true
+            });
+            return `<span class="math-container inline katex-inline">${rendered}</span>`;
+          } catch (e) {
+            console.warn('خطا در رندر فرمول inline:', math, e);
+            return `<code style="color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 2px 6px; border-radius: 4px;">⚠️ ${escapeHtml(math)}</code>`;
+          }
+        });
+        
+        // پردازش فرمول‌های LaTeX با \begin و \end
+        html = html.replace(/\\begin\{([^}]+)\}([\s\S]*?)\\end\{\1\}/g, (match, env, content) => {
+          try {
+            const fullMath = `\\begin{${env}}${content}\\end{${env}}`;
+            const rendered = katex.renderToString(fullMath, { 
+              displayMode: true,
+              throwOnError: false,
+              strict: false,
+              trust: true,
+              output: 'html',
+              fleqn: false,
+              macros: {
+                "\\RR": "\\mathbb{R}",
+                "\\NN": "\\mathbb{N}",
+                "\\ZZ": "\\mathbb{Z}",
+                "\\QQ": "\\mathbb{Q}",
+                "\\CC": "\\mathbb{C}"
+              }
+            });
+            return `<div class="math-container block katex-display">${rendered}</div>`;
+          } catch (e) {
+            console.warn('خطا در رندر محیط LaTeX:', env, e);
+            return `<div class="math-container block" style="color: #ef4444; font-family: monospace; text-align: center; padding: 20px; background: rgba(239, 68, 68, 0.1); border: 2px solid #ef4444; border-radius: 12px;">⚠️ خطا در نمایش محیط ${env}</div>`;
+          }
+        });
+
+        // پردازش فرمول‌های LaTeX با \[ و \]
+        html = html.replace(/\\\[([\s\S]*?)\\\]/g, (match, math) => {
+          try {
+            const rendered = katex.renderToString(math.trim(), { 
+              displayMode: true,
+              throwOnError: false,
+              strict: false,
+              trust: true,
+              output: 'html'
+            });
+            return `<div class="math-container block katex-display">${rendered}</div>`;
+          } catch (e) {
+            console.warn('خطا در رندر فرمول LaTeX display:', math, e);
+            return `<div class="math-container block" style="color: #ef4444; font-family: monospace;">⚠️ خطا در نمایش فرمول</div>`;
+          }
+        });
+
+        // پردازش فرمول‌های LaTeX با \( و \)
+        html = html.replace(/\\\(([\s\S]*?)\\\)/g, (match, math) => {
+          try {
+            const rendered = katex.renderToString(math.trim(), { 
+              displayMode: false,
+              throwOnError: false,
+              strict: false,
+              trust: true,
+              output: 'html'
+            });
+            return `<span class="math-container inline katex-inline">${rendered}</span>`;
+          } catch (e) {
+            console.warn('خطا در رندر فرمول LaTeX inline:', math, e);
+            return `<code style="color: #ef4444;">⚠️ ${escapeHtml(math)}</code>`;
+          }
+        });
+      }
+      
+      // اضافه کردن هدر و دکمه کپی برای کدهای با زبان مشخص
+      html = html.replace(/<pre><code class="language-(\w+)">(.*?)<\/code><\/pre>/gs, (match, lang, code) => {
+        const id = 'code-' + Math.random().toString(36).substr(2, 9);
+        const languageName = getLanguageName(lang);
+        return `
+          <div class="code-block-container">
+            <div class="code-block-header">
+              <span>${languageName}</span>
+              <button class="copy-btn" onclick="copyCode('${id}')">
+                <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                کپی
+              </button>
+            </div>
+            <pre id="${id}"><code class="language-${lang}">${code}</code></pre>
+          </div>
+        `;
+      });
+
+      // اضافه کردن دکمه کپی برای کدهای بدون زبان مشخص
+      html = html.replace(/<pre><code>(.*?)<\/code><\/pre>/gs, (match, code) => {
+        const id = 'code-' + Math.random().toString(36).substr(2, 9);
+        return `
+          <div class="code-block-container">
+            <div class="code-block-header">
+              <span>کد</span>
+              <button class="copy-btn" onclick="copyCode('${id}')">
+                <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                کپی
+              </button>
+            </div>
+            <pre id="${id}"><code>${code}</code></pre>
+          </div>
+        `;
+      });
+      
+      return html;
+    }
+
+    // تابع دریافت نام زبان برنامه‌نویسی به فارسی
+    function getLanguageName(lang) {
+      const languages = {
+        'javascript': 'جاوااسکریپت',
+        'python': 'پایتون',
+        'java': 'جاوا',
+        'cpp': 'سی پلاس پلاس',
+        'c': 'سی',
+        'html': 'HTML',
+        'css': 'CSS',
+        'php': 'PHP',
+        'sql': 'SQL',
+        'bash': 'Bash',
+        'json': 'JSON',
+        'xml': 'XML',
+        'yaml': 'YAML',
+        'markdown': 'مارک‌داون',
+        'go': 'Go',
+        'rust': 'Rust',
+        'swift': 'Swift',
+        'kotlin': 'Kotlin',
+        'ruby': 'Ruby',
+        'perl': 'Perl',
+        'r': 'R',
+        'matlab': 'MATLAB',
+        'scala': 'Scala',
+        'dart': 'Dart',
+        'typescript': 'تایپ‌اسکریپت',
+        'jsx': 'JSX',
+        'vue': 'Vue.js',
+        'react': 'React',
+        'angular': 'Angular'
+      };
+      return languages[lang.toLowerCase()] || lang.toUpperCase();
+    }
+
+    // تابع escape کردن HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML.replace(/\n/g, '<br>');
+    }
+
+    // Make functions globally available
+    window.copyCode = copyCode;
+    window.processAIResponse = processAIResponse;
+  </script>
+</body>
+</html>
